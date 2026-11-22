@@ -1,13 +1,5 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
-
-// ===== KONTRAK DATA: ubah bentuknya hanya dengan persetujuan lead =====
-// alternatives : [{ id: 'a1', name: 'Cibeusi', values: { c1: 80, c2: 3.5 } }]
-// criteria     : [{ id: 'c1', name: 'C1', type: 'benefit' }]  // type: 'benefit' | 'cost'
-// results      : null | {
-//   weights:        { c1: 0.142857, c2: 0.142857 },
-//   ranking:        [{ alternativeId: 'a1', name: 'Cibeusi', score: 0.63, rank: 1 }],
-//   criterionRanks: { c1: { a1: 3, a2: 1 } }
-// }
+import { useCallback, useMemo, useState } from 'react';
+import { DataContext } from './dataStore';
 
 const JUMLAH_KRITERIA_DEFAULT = 7;
 
@@ -18,8 +10,6 @@ function buatKriteriaDefault() {
     type: 'benefit',
   }));
 }
-
-const DataContext = createContext(null);
 
 export function DataProvider({ children }) {
   const [alternatives, setAlternativesState] = useState([]);
@@ -43,10 +33,4 @@ export function DataProvider({ children }) {
   );
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
-}
-
-export function useData() {
-  const ctx = useContext(DataContext);
-  if (!ctx) throw new Error('useData harus dipakai di dalam DataProvider');
-  return ctx;
 }
