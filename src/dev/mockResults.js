@@ -1,3 +1,5 @@
+// src/dev/mockResults.js
+// File ini HANYA untuk tes lokal. Jangan di-commit ke main.
 import { DAFTAR_DESA } from '../utils/csvParser';
 
 export const mockCriteria = [
@@ -8,11 +10,14 @@ export const mockCriteria = [
   { id: 'c5', name: 'Genangan', type: 'cost' },
 ];
 
-export const mockAlternatives = DAFTAR_DESA.map((name, i) => ({
-  id: `alt-${i}`,
-  name,
-  values: {},
-}));
+// Nilai dummy per kriteria, supaya Proses DSS (anggota 2) bisa dihitung
+export const mockAlternatives = DAFTAR_DESA.map((name, i) => {
+  const values = {};
+  mockCriteria.forEach((c, j) => {
+    values[c.id] = Math.round((((i + 1) * (j + 3) * 37) % 100 + 1 + ((i + j) % 10) / 10) * 10) / 10;
+  });
+  return { id: `alt-${i}`, name, values };
+});
 
 // Skor dummy, urut sesuai DAFTAR_DESA
 const skorDummy = [0.7406, 0.6812, 0.623, 0.5714, 0.512, 0.4633, 0.4201, 0.3788, 0.3512, 0.334, 0.319, 0.307];
