@@ -29,11 +29,12 @@ export function buatDataDummy(criteria) {
   }));
 }
 
-// Template CSV: header dari kriteria saat ini, lalu 12 baris nama desa tanpa nilai.
+// Template CSV: baris 1 header kriteria, baris 2 tipe (benefit/cost), lalu 12 baris desa.
 export function buildTemplateCsv(criteria) {
   const header = ['Desa', ...criteria.map((c) => c.name)];
+  const tipe = ['Tipe', ...criteria.map((c) => c.type)];
   const baris = DAFTAR_DESA.map((nama) => [nama, ...criteria.map(() => '')]);
-  return Papa.unparse([header, ...baris]);
+  return Papa.unparse([header, tipe, ...baris]);
 }
 
 export function unduhCsv(namaFile, isi) {
@@ -68,12 +69,32 @@ export function csvRowsToData(rows) {
     throw new Error('CSV harus berisi header dan 12 baris desa.');
   }
 
-  const [header, ...body] = rows;
-  const criteria = header.slice(1).map((name, i) => ({
-    id: `c${i + 1}`,
-    name: (name ?? '').trim(),
-    type: 'benefit',
-  }));
+  const [header, ...rest] = rows;
+
+  // Cek apakah baris ke-2 adalah baris Tipe (opsional agar CSV lama tetap kompatibel)
+  const labelBaris2 = (rest[0]?.[0] ?? '').trim().toLowerCase();
+  const adaBarisTipe = labelBaris2 === 'tipe' || labelBaris2 === 'type';
+  const tipeRow = adaBarisTipe ? rest[0] : null;
+  const body = adaBarisTipe ? rest.slice(1) : rest;
+
+  const criteria = header.slice(1).map((name, i) => {
+    let type = 'benefit';
+    if (tipeRow) {
+      const rawType = (tipeRow[i + 1] ?? '').trim().toLowerCase();
+      if (rawType !== 'benefit' && rawType !== 'cost') {
+        throw new Error(
+          `Tipe kriteria "${(name ?? '').trim()}" harus "benefit" atau "cost", bukan "${tipeRow[i + 1] ?? ''}".`
+        );
+      }
+      type = rawType;
+    }
+    return {
+      id: `c${i + 1}`,
+      name: (name ?? '').trim(),
+      type,
+    };
+  });
+
   const alternatives = buatAlternatifKosong(criteria);
   const ditemukan = new Set();
 
